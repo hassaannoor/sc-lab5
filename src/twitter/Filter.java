@@ -4,6 +4,7 @@
 package twitter;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * Filter consists of methods that filter a list of tweets for those matching a
@@ -26,9 +27,12 @@ public class Filter {
      * @return all and only the tweets in the list whose author is username,
      *         in the same order as in the input list.
      */
-    public static List<Tweet> writtenBy(List<Tweet> tweets, String username) {
-        throw new RuntimeException("not implemented");
-    }
+	public static List<Tweet> writtenBy(List<Tweet> tweets, String username) {
+	    return tweets.stream()
+	        .filter(t -> t.getAuthor().equalsIgnoreCase(username))
+	        .collect(Collectors.toList());
+	}
+
 
     /**
      * Find tweets that were sent during a particular timespan.
@@ -40,9 +44,13 @@ public class Filter {
      * @return all and only the tweets in the list that were sent during the timespan,
      *         in the same order as in the input list.
      */
-    public static List<Tweet> inTimespan(List<Tweet> tweets, Timespan timespan) {
-        throw new RuntimeException("not implemented");
-    }
+	public static List<Tweet> inTimespan(List<Tweet> tweets, Timespan timespan) {
+	    return tweets.stream()
+	        .filter(t -> !t.getTimestamp().isBefore(timespan.getStart()) &&
+	                     !t.getTimestamp().isAfter(timespan.getEnd()))
+	        .collect(Collectors.toList());
+	}
+
 
     /**
      * Find tweets that contain certain words.
@@ -59,8 +67,14 @@ public class Filter {
      *         so "Obama" is the same as "obama".  The returned tweets are in the
      *         same order as in the input list.
      */
-    public static List<Tweet> containing(List<Tweet> tweets, List<String> words) {
-        throw new RuntimeException("not implemented");
-    }
+	public static List<Tweet> containing(List<Tweet> tweets, List<String> words) {
+	    return tweets.stream()
+	        .filter(t -> {
+	            String text = t.getText().toLowerCase();
+	            return words.stream().anyMatch(w -> text.contains(w.toLowerCase()));
+	        })
+	        .collect(Collectors.toList());
+	}
+
 
 }
