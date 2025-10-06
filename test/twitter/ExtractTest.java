@@ -8,8 +8,10 @@ import static org.junit.Assert.*;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.Set;
+import java.util.List;
 
 import org.junit.Test;
+
 
 public class ExtractTest {
 
@@ -43,6 +45,42 @@ public class ExtractTest {
         Set<String> mentionedUsers = Extract.getMentionedUsers(Arrays.asList(tweet1));
         
         assertTrue("expected empty set", mentionedUsers.isEmpty());
+    }
+    
+    /**
+     * Testing strategy for getTimespan():
+     *  - tweets.size() = 1 → start == end
+     *  - tweets.size() > 1 → start = earliest tweet, end = latest tweet
+     *  - tweets in arbitrary order
+     *  - tweets with same timestamp
+     * 
+     * Testing strategy for getMentionedUsers():
+     *  - no mentions
+     *  - one mention
+     *  - multiple mentions
+     *  - duplicate mentions (case-insensitive)
+     *  - mention at start, middle, end
+     *  - invalid mentions (e.g. email addresses)
+     */
+
+
+    @Test
+    public void testGetTimespanSingleTweet() {
+        Instant time = Instant.parse("2025-10-06T10:00:00Z");
+        Tweet tweet = new Tweet(1, "user", "Hello world", time);
+        Timespan span = Extract.getTimespan(List.of(tweet));
+        assertEquals(time, span.getStart());
+        assertEquals(time, span.getEnd());
+    }
+
+    @Test
+    public void testGetMentionedUsersMultipleCases() {
+        Tweet tweet1 = new Tweet(1, "a", "Hi @John and @mary", Instant.now());
+        Tweet tweet2 = new Tweet(2, "b", "Hey @john!", Instant.now());
+        Set<String> users = Extract.getMentionedUsers(List.of(tweet1, tweet2));
+        assertTrue(users.contains("john"));
+        assertTrue(users.contains("mary"));
+        assertEquals(2, users.size());
     }
 
     /*
