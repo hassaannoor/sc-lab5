@@ -3,8 +3,12 @@
  */
 package twitter;
 
+import java.time.Instant;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Extract consists of methods that extract information from a list of tweets.
@@ -24,7 +28,27 @@ public class Extract {
      *         every tweet in the list.
      */
     public static Timespan getTimespan(List<Tweet> tweets) {
-        throw new RuntimeException("not implemented");
+        if (tweets.isEmpty()) {
+            // Behavior for empty list is not specified; 
+            // can return a zero-length timespan at current time.
+            Instant now = Instant.now();
+            return new Timespan(now, now);
+        }
+
+        Instant earliest = tweets.get(0).getTimestamp();
+        Instant latest = tweets.get(0).getTimestamp();
+
+        for (Tweet tweet : tweets) {
+            Instant t = tweet.getTimestamp();
+            if (t.isBefore(earliest)) {
+                earliest = t;
+            }
+            if (t.isAfter(latest)) {
+                latest = t;
+            }
+        }
+
+        return new Timespan(earliest, latest);
     }
 
     /**
@@ -43,7 +67,21 @@ public class Extract {
      *         include a username at most once.
      */
     public static Set<String> getMentionedUsers(List<Tweet> tweets) {
-        throw new RuntimeException("not implemented");
+        Set<String> mentionedUsers = new HashSet<>();
+
+        // regex: ensures '@' is not preceded or followed by a valid username character
+        Pattern mentionPattern = Pattern.compile("(?<![A-Za-z0-9_-])@([A-Za-z0-9_-]+)(?![A-Za-z0-9_-])");
+
+        for (Tweet tweet : tweets) {
+            String text = tweet.getText();
+            Matcher matcher = mentionPattern.matcher(text);
+            while (matcher.find()) {
+                String username = matcher.group(1).toLowerCase(); // usernames are case-insensitive
+                mentionedUsers.add(username);
+            }
+        }
+
+        return mentionedUsers;
     }
 
 }
