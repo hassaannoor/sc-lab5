@@ -73,4 +73,41 @@ public class FilterTest {
      * in this test class.
      */
 
+    
+    /**
+     * Testing strategy for writtenBy():
+     *  - 0, 1, multiple tweets by same author
+     *  - case-insensitive username
+     *
+     * Testing strategy for inTimespan():
+     *  - tweet inside span
+     *  - tweet outside span
+     *  - tweet exactly on boundary
+     *
+     * Testing strategy for containing():
+     *  - single word present
+     *  - multiple words
+     *  - none present
+     *  - case-insensitive match
+     */
+
+    @Test
+    public void testWrittenByCaseInsensitive() {
+        Tweet t1 = new Tweet(1, "Alice", "Hi there", Instant.now());
+        Tweet t2 = new Tweet(2, "bob", "Yo", Instant.now());
+        List<Tweet> result = Filter.writtenBy(List.of(t1, t2), "alice");
+        assertEquals(List.of(t1), result);
+    }
+
+    @Test
+    public void testInTimespanBoundaryInclusive() {
+        Instant start = Instant.parse("2025-10-06T10:00:00Z");
+        Instant end = Instant.parse("2025-10-06T11:00:00Z");
+        Timespan span = new Timespan(start, end);
+        Tweet tweet = new Tweet(1, "user", "text", start);
+        assertEquals(List.of(tweet), Filter.inTimespan(List.of(tweet), span));
+    }
+
+    
+    
 }
